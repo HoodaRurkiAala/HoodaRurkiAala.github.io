@@ -23,6 +23,7 @@ var ghBase = "https://github.com/HoodaRurkiAala";
 document.getElementById("gh-btn").href = ghBase;
 document.getElementById("proj2-link").href = ghBase;
 document.getElementById("proj1-link").href = ghBase + "/HoodaRurkiAala.github.io";
+document.getElementById("myForm").action = "https://formsubmit.co/hoodarurkiaala@gmail.com";
 
 // ====================== VISITOR COUNTER ======================
 fetch("https://countapi.mileshilliard.com/api/v1/hit/hoodarurkiaala-visits")
@@ -63,7 +64,7 @@ function showResult(shortCode, status, btn) {
   btn.disabled = false;
   btn.innerText = "Upload & Generate Code";
   status.style.color = "#059669";
-  status.innerText = "✅ Done! Please note down your Short Code.";
+  status.innerText = "✅ Done! Apna Short Code note kar lo.";
 }
 
 // ====================== MAIN UPLOAD ======================
@@ -75,13 +76,13 @@ async function startUpload() {
 
   if (!fileInput.files.length) {
     status.style.color = "#dc2626";
-    status.innerText = "❌ Please select a file!";
+    status.innerText = "❌ File select karo!";
     return;
   }
 
   if (!pin) {
     status.style.color = "#dc2626";
-    status.innerText = "❌ Please enter a PIN!";
+    status.innerText = "❌ PIN daalo!";
     return;
   }
 
@@ -148,13 +149,13 @@ async function startUnlock() {
 
   if (!code || code.length !== 6) {
     status.style.color = "#dc2626";
-    status.innerText = "❌ Please enter the 6-character Short Code!";
+    status.innerText = "❌ 6 digit Short Code daalo!";
     return;
   }
 
   if (!pin) {
     status.style.color = "#dc2626";
-    status.innerText = "❌ Please enter a PIN!";
+    status.innerText = "❌ PIN daalo!";
     return;
   }
 
@@ -217,10 +218,7 @@ function appendP2PLog(sender, text) {
   const log = document.getElementById("p2p-chat-log");
   const div = document.createElement("div");
   div.style.marginBottom = "6px";
-  const name = document.createElement("strong");
-  name.textContent = sender + ": ";
-  div.appendChild(name);
-  div.appendChild(document.createTextNode(text));
+  div.innerHTML = `<strong>${sender}:</strong> ${text}`;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
