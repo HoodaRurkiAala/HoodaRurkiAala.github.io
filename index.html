@@ -270,7 +270,7 @@
                 <div id="qr-output" class="qr-result" style="display:none;">
                     <h3 style="color:#065f46; margin-bottom:12px;">✅ Your Short Code is Ready!</h3>
                     <div id="short-code-display" style="font-size:2.6rem; font-weight:bold; color:#059669; letter-spacing:6px; margin:18px 0;">------</div>
-                    <p style="color:#475569;">Enter this Short Code + PIN on another device to download your file</p>
+                    <p style="color:#475569;">Yeh Short Code + PIN dusri device pe daalo</p>
                 </div>
             </div>
 
@@ -376,11 +376,9 @@
             <h2>Contact Me</h2>
 
             <div class="contact-form">
-                <form id="myForm" action="https://formsubmit.co/hoodarurkiaala@gmail.com" method="POST">
+                <form id="myForm" method="POST">
                     <input type="hidden" name="_subject" value="New Message from Hooda Rurki Aala Website!">
                     <input type="hidden" name="_captcha" value="false">
-                    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-                    <input type="hidden" name="_next" id="form-next" value="">
 
                     <div class="form-group">
                         <label for="name">Your Name *</label>
@@ -397,10 +395,8 @@
                         <textarea id="message" name="message" rows="4" placeholder="Write your message here..." required style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:6px;"></textarea>
                     </div>
 
-                    <button type="submit" class="btn" id="contact-btn">Send Message</button>
-                    <div id="contact-status" class="status-msg"></div>
+                    <button type="submit" class="btn">Send Message</button>
                 </form>
-                <p style="margin-top:14px; font-size:0.92rem; color:#475569;">Or email me directly: <a href="mailto:hoodarurkiaala@gmail.com" style="color:#059669; font-weight:bold;">hoodarurkiaala@gmail.com</a></p>
             </div>
         </section>
 
@@ -411,77 +407,7 @@
         <div class="visitor-badge">👁️ Total Visitors: <span id="visitor-count">Loading...</span></div>
     </footer>
 
-    <!-- ========== CONTACT FORM (FormSubmit) - independent of Firebase/app.js ========== -->
-    <script>
-        (function () {
-            var form = document.getElementById("myForm");
-            var btn = document.getElementById("contact-btn");
-            var status = document.getElementById("contact-status");
-            var AJAX_URL = "https://formsubmit.co/ajax/hoodarurkiaala@gmail.com";
-
-            // After a normal (non-AJAX) submit, FormSubmit redirects back to this page
-            var nextInput = document.getElementById("form-next");
-            if (nextInput && location.protocol.indexOf("http") === 0) {
-                nextInput.value = location.href.split("#")[0].split("?")[0] + "?sent=1#contact";
-            }
-
-            // Show a success message if we came back from a normal submit
-            if (location.search.indexOf("sent=1") !== -1) {
-                status.style.color = "#059669";
-                status.innerText = "✅ Your message was sent successfully!";
-            }
-
-            function setStatus(color, text) {
-                status.style.color = color;
-                status.innerText = text;
-            }
-
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-
-                // FormSubmit does not work when the page is opened as a local file
-                if (location.protocol === "file:") {
-                    setStatus("#dc2626", "❌ Open the live website (https://...) to send messages. It does not work from a local file.");
-                    return;
-                }
-
-                btn.disabled = true;
-                btn.innerText = "Sending...";
-                setStatus("#047857", "⏳ Sending your message...");
-
-                fetch(AJAX_URL, {
-                    method: "POST",
-                    headers: { "Accept": "application/json" },
-                    body: new FormData(form)
-                })
-                .then(function (res) {
-                    return res.json().catch(function () { return {}; }).then(function (data) {
-                        return { ok: res.ok, status: res.status, data: data };
-                    });
-                })
-                .then(function (r) {
-                    if (r.ok && (r.data.success === true || r.data.success === "true")) {
-                        setStatus("#059669", "✅ Message sent successfully! I will get back to you soon.");
-                        form.reset();
-                    } else {
-                        // Server answered with an error (for example: form not activated yet)
-                        setStatus("#dc2626", "❌ " + (r.data.message || ("Server error (status " + r.status + ")")));
-                    }
-                })
-                .catch(function () {
-                    // Network/CORS problem: fall back to a normal form submission
-                    setStatus("#047857", "⏳ Retrying with standard submission...");
-                    HTMLFormElement.prototype.submit.call(form);
-                })
-                .then(function () {
-                    btn.disabled = false;
-                    btn.innerText = "Send Message";
-                });
-            });
-        })();
-    </script>
-
-    <!-- Important: type="module" is required for Firebase -->
+    <!-- Important: type="module" zaroori hai Firebase ke liye -->
     <script type="module" src="app.js"></script>
 
 </body>
