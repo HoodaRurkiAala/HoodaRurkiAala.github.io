@@ -23,7 +23,6 @@ var ghBase = "https://github.com/HoodaRurkiAala";
 document.getElementById("gh-btn").href = ghBase;
 document.getElementById("proj2-link").href = ghBase;
 document.getElementById("proj1-link").href = ghBase + "/HoodaRurkiAala.github.io";
-document.getElementById("myForm").action = "https://formsubmit.co/hoodarurkiaala@gmail.com";
 
 // ====================== VISITOR COUNTER ======================
 fetch("https://countapi.mileshilliard.com/api/v1/hit/hoodarurkiaala-visits")
