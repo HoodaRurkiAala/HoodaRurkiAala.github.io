@@ -376,9 +376,10 @@
             <h2>Contact Me</h2>
 
             <div class="contact-form">
-                <form id="myForm" method="POST">
+                <form id="myForm" action="https://formsubmit.co/hoodarurkiaala@gmail.com" method="POST">
                     <input type="hidden" name="_subject" value="New Message from Hooda Rurki Aala Website!">
                     <input type="hidden" name="_captcha" value="false">
+                    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
                     <div class="form-group">
                         <label for="name">Your Name *</label>
@@ -395,7 +396,8 @@
                         <textarea id="message" name="message" rows="4" placeholder="Write your message here..." required style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:6px;"></textarea>
                     </div>
 
-                    <button type="submit" class="btn">Send Message</button>
+                    <button type="submit" class="btn" id="contact-btn">Send Message</button>
+                    <div id="contact-status" class="status-msg"></div>
                 </form>
             </div>
         </section>
@@ -406,6 +408,44 @@
         <p>Contact: hoodarurkiaala@gmail.com | Built by Hooda Rurki Aala</p>
         <div class="visitor-badge">👁️ Total Visitors: <span id="visitor-count">Loading...</span></div>
     </footer>
+
+    <!-- ========== CONTACT FORM (FormSubmit AJAX) - Firebase se independent ========== -->
+    <script>
+        document.getElementById("myForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const form = e.target;
+            const btn = document.getElementById("contact-btn");
+            const status = document.getElementById("contact-status");
+
+            btn.disabled = true;
+            btn.innerText = "Sending...";
+            status.style.color = "#047857";
+            status.innerText = "⏳ Message bhej rahe hain...";
+
+            try {
+                const res = await fetch("https://formsubmit.co/ajax/hoodarurkiaala@gmail.com", {
+                    method: "POST",
+                    headers: { "Accept": "application/json" },
+                    body: new FormData(form)
+                });
+                const data = await res.json();
+
+                if (res.ok && (data.success === true || data.success === "true")) {
+                    status.style.color = "#059669";
+                    status.innerText = "✅ Message send ho gaya! Main jaldi reply karunga.";
+                    form.reset();
+                } else {
+                    throw new Error(data.message || "Send nahi ho paya");
+                }
+            } catch (err) {
+                status.style.color = "#dc2626";
+                status.innerText = "❌ Error: " + err.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Send Message";
+            }
+        });
+    </script>
 
     <!-- Important: type="module" zaroori hai Firebase ke liye -->
     <script type="module" src="app.js"></script>
