@@ -13,7 +13,7 @@ const firebaseConfig = {
 
 // Firebase SDK
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getDatabase, ref, set, get, child, push, remove, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+import { getDatabase, ref, set, get, child, remove, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
@@ -37,169 +37,6 @@ fetch("https://countapi.mileshilliard.com/api/v1/hit/hoodarurkiaala-visits")
   .catch(function() {
     document.getElementById("visitor-count").innerText = "—";
   });
-
-// ====================== HELPERS ======================
-function xorText(str, pin) {
-  let out = "";
-  for (let i = 0; i < str.length; i++) {
-    out += String.fromCharCode(str.charCodeAt(i) ^ pin.charCodeAt(i % pin.length));
-  }
-  return out;
-}
-
-function generateShortCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-}
-
-// ====================== SHOW RESULT ======================
-function showResult(shortCode, status, btn) {
-  document.getElementById("short-code-display").innerText = shortCode;
-  document.getElementById("qr-output").style.display = "block";
-  btn.disabled = false;
-  btn.innerText = "Upload & Generate Code";
-  status.style.color = "#059669";
-  status.innerText = "✅ Done! Please note down your Short Code.";
-}
-
-// ====================== MAIN UPLOAD ======================
-async function startUpload() {
-  const fileInput = document.getElementById("file-input");
-  const pin = document.getElementById("secret-pin").value.trim();
-  const status = document.getElementById("upload-status");
-  const btn = document.getElementById("upload-btn");
-
-  if (!fileInput.files.length) {
-    status.style.color = "#dc2626";
-    status.innerText = "❌ Please select a file!";
-    return;
-  }
-
-  if (!pin) {
-    status.style.color = "#dc2626";
-    status.innerText = "❌ Please enter a PIN!";
-    return;
-  }
-
-  const file = fileInput.files[0];
-  btn.disabled = true;
-  btn.innerText = "Uploading...";
-  status.style.color = "#047857";
-  status.innerText = "⏳ Uploading...";
-
-  let resourceType = "raw";
-  if (file.type.startsWith("image/")) resourceType = "image";
-  else if (file.type.startsWith("video/") || file.type.startsWith("audio/")) resourceType = "video";
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "HoodaRurkiAala");
-
-  try {
-    const res = await fetch(`https://api.cloudinary.com/v1_1/ztpyye46/${resourceType}/upload`, {
-      method: "POST",
-      body: formData
-    });
-
-    const data = await res.json();
-
-    if (!data.secure_url) throw new Error(data.error?.message || "Upload failed");
-
-    // Encrypt
-    const info = JSON.stringify({ u: data.secure_url, n: file.name, t: resourceType });
-    const locked = btoa(encodeURIComponent(xorText(info, pin)));
-
-    // Unique Short Code
-    let shortCode = generateShortCode();
-    let exists = true;
-
-    while (exists) {
-      const snapshot = await get(child(ref(db), "files/" + shortCode));
-      if (!snapshot.exists()) exists = false;
-      else shortCode = generateShortCode();
-    }
-
-    // Save to Firebase
-    await set(ref(db, "files/" + shortCode), {
-      data: locked,
-      created: Date.now()
-    });
-
-    showResult(shortCode, status, btn);
-
-  } catch (err) {
-    console.error(err);
-    btn.disabled = false;
-    btn.innerText = "Upload & Generate Code";
-    status.style.color = "#dc2626";
-    status.innerText = "❌ Error: " + err.message;
-  }
-}
-
-// ====================== UNLOCK WITH SHORT CODE ======================
-async function startUnlock() {
-  const code = document.getElementById("unlock-code").value.trim().toUpperCase();
-  const pin = document.getElementById("unlock-pin").value.trim();
-  const status = document.getElementById("unlock-status");
-
-  if (!code || code.length !== 6) {
-    status.style.color = "#dc2626";
-    status.innerText = "❌ Please enter the 6-character Short Code!";
-    return;
-  }
-
-  if (!pin) {
-    status.style.color = "#dc2626";
-    status.innerText = "❌ Please enter a PIN!";
-    return;
-  }
-
-  status.style.color = "#047857";
-  status.innerText = "⏳ Checking...";
-
-  try {
-    const snapshot = await get(child(ref(db), "files/" + code));
-
-    if (!snapshot.exists()) {
-      status.style.color = "#dc2626";
-      status.innerText = "❌ Invalid Short Code!";
-      return;
-    }
-
-    const locked = snapshot.val().data;
-    const decoded = xorText(decodeURIComponent(atob(locked)), pin);
-    const fileData = JSON.parse(decoded);
-
-    if (!fileData || !fileData.u) throw new Error("Wrong PIN");
-
-    status.style.color = "#059669";
-    status.innerText = "✅ PIN Verified! Downloading...";
-
-    let origUrl = fileData.u;
-    if (fileData.t !== "raw" && origUrl.includes("cloudinary.com")) {
-      origUrl = fileData.u.replace("/upload/", "/upload/fl_attachment/");
-    }
-
-    const a = document.createElement("a");
-    a.href = origUrl;
-    a.download = fileData.n || "file";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-  } catch (e) {
-    status.style.color = "#dc2626";
-    status.innerText = "❌ Incorrect PIN or Code!";
-  }
-}
-
-// ====================== MAKE FUNCTIONS GLOBAL ======================
-window.startUpload = startUpload;
-window.startUnlock = startUnlock;
 
 // ====================== LIVE P2P SYSTEM ======================
 let peerConn = null;
@@ -233,6 +70,7 @@ function setupDataChannel(channel) {
     document.getElementById("p2p-status").style.color = "#059669";
     document.getElementById("p2p-status").innerText = "🟢 Connected Live (Peer-to-Peer)!";
     document.getElementById("p2p-room-box").style.display = "block";
+    hideRoomQR();
     if (currentRoomRef) remove(currentRoomRef);
   };
 
@@ -291,6 +129,51 @@ function waitForIceGathering(pc) {
   });
 }
 
+// ====================== QR / INVITE LINK ======================
+let currentInviteLink = "";
+
+function showRoomQR(roomCode) {
+  const base = location.origin + location.pathname;
+  currentInviteLink = base + "?room=" + roomCode + "#p2p-section";
+
+  const box = document.getElementById("p2p-qr-box");
+  const qrEl = document.getElementById("p2p-qr");
+  qrEl.innerHTML = "";
+
+  if (typeof QRCode !== "undefined") {
+    new QRCode(qrEl, {
+      text: currentInviteLink,
+      width: 200,
+      height: 200,
+      colorDark: "#065f46",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } else {
+    qrEl.innerText = "QR could not load. Use the invite link below.";
+  }
+
+  document.getElementById("p2p-link-status").innerText = "";
+  box.style.display = "block";
+}
+
+function hideRoomQR() {
+  const box = document.getElementById("p2p-qr-box");
+  if (box) box.style.display = "none";
+}
+
+async function copyP2PLink() {
+  const st = document.getElementById("p2p-link-status");
+  try {
+    await navigator.clipboard.writeText(currentInviteLink);
+    st.style.color = "#059669";
+    st.innerText = "✅ Invite link copied! Send it to your friend.";
+  } catch (e) {
+    st.style.color = "#dc2626";
+    st.innerText = "❌ Could not copy. Link: " + currentInviteLink;
+  }
+}
+
 // ====================== CREATE LIVE ROOM ======================
 async function createP2PRoom() {
   const status = document.getElementById("p2p-status");
@@ -314,7 +197,8 @@ async function createP2PRoom() {
     });
 
     status.style.color = "#059669";
-    status.innerText = `✅ Room Created! Share Code: [ ${roomCode} ] — Waiting for friend...`;
+    status.innerText = `✅ Room Created! Share Code: [ ${roomCode} ] or let your friend scan the QR — Waiting for friend...`;
+    showRoomQR(roomCode);
 
     onValue(child(currentRoomRef, "answer"), async (snap) => {
       if (snap.exists() && !peerConn.currentRemoteDescription) {
@@ -330,8 +214,10 @@ async function createP2PRoom() {
 }
 
 // ====================== JOIN LIVE ROOM ======================
-async function joinP2PRoom() {
-  const code = document.getElementById("p2p-room-input").value.trim();
+async function joinP2PRoom(forcedCode) {
+  const code = (typeof forcedCode === "string"
+    ? forcedCode
+    : document.getElementById("p2p-room-input").value).trim();
   const status = document.getElementById("p2p-status");
 
   if (code.length !== 4) {
@@ -432,3 +318,17 @@ window.createP2PRoom = createP2PRoom;
 window.joinP2PRoom = joinP2PRoom;
 window.sendP2PMessage = sendP2PMessage;
 window.sendP2PFile = sendP2PFile;
+window.copyP2PLink = copyP2PLink;
+
+// ====================== AUTO JOIN FROM QR / INVITE LINK ======================
+(function autoJoinFromLink() {
+  const room = new URLSearchParams(location.search).get("room");
+  if (!room) return;
+
+  // Clean the URL so a refresh does not try to join again
+  history.replaceState(null, "", location.pathname + "#p2p-section");
+
+  document.getElementById("p2p-room-input").value = room;
+  document.getElementById("p2p-section").scrollIntoView();
+  joinP2PRoom(room);
+})();
