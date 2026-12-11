@@ -140,21 +140,26 @@ function showRoomQR(roomCode) {
   const qrEl = document.getElementById("p2p-qr");
   qrEl.innerHTML = "";
 
-  if (typeof QRCode !== "undefined") {
-    new QRCode(qrEl, {
-      text: currentInviteLink,
-      width: 200,
-      height: 200,
-      colorDark: "#065f46",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  } else {
-    qrEl.innerText = "QR could not load. Use the invite link below.";
-  }
-
+  // Always show the box and the link first, so something is visible even if QR drawing fails
+  document.getElementById("p2p-link-text").innerText = currentInviteLink;
   document.getElementById("p2p-link-status").innerText = "";
   box.style.display = "block";
+
+  try {
+    if (typeof qrcode === "undefined") throw new Error("qrcode.js not loaded");
+    const qr = qrcode(0, "M");
+    qr.addData(currentInviteLink);
+    qr.make();
+    qrEl.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
+    const svg = qrEl.querySelector("svg");
+    if (svg) {
+      svg.setAttribute("width", "220");
+      svg.setAttribute("height", "220");
+    }
+  } catch (err) {
+    console.error(err);
+    qrEl.innerText = "QR could not be drawn (" + err.message + "). Use the Copy Invite Link button.";
+  }
 }
 
 function hideRoomQR() {
